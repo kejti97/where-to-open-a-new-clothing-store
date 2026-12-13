@@ -1,0 +1,31 @@
+/// Root directory for raw source data
+expression pDataRoot =
+		let
+		    Source = "C:\where-to-open-a-new-clothing-store\data\raw" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
+		in
+		    Source
+	lineageTag: 735d506e-76f3-4667-b604-e7b03db09361
+
+	annotation PBI_ResultType = Text
+
+expression raw_OSM_Stores =
+		let
+		    Source = let
+		    Source = Csv.Document(
+		        File.Contents(pDataRoot & "\osm\osm_sklepy_lista_21.11.2026.csv"),
+		        [
+		            Delimiter = ";",
+		            Columns = 8,
+		            Encoding = 65001,
+		            QuoteStyle = QuoteStyle.Csv,
+		            ExtraValues = ExtraValues.Error
+		        ]
+		    )
+		in
+		    Source
+		in
+		    Source
+	lineageTag: 710c0721-f44f-4061-9068-35ba7000df90
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "retail-expansion-analysis"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "82b15723-c9d3-4300-a931-a8bc3ac90966"
+  }
+}

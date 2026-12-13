@@ -1,0 +1,117 @@
+table stg_OSM_Stores
+	lineageTag: 492831e9-84be-469e-965e-0760f0e24e73
+
+	column ObjectType
+		dataType: string
+		lineageTag: 0faa23c7-a4f9-46a8-b69b-cabcc217bd46
+		summarizeBy: none
+		sourceColumn: ObjectType
+
+		annotation SummarizationSetBy = Automatic
+
+	column StoreID
+		dataType: string
+		lineageTag: cb5c99fa-0166-445f-a6eb-f97e68b84b3f
+		summarizeBy: none
+		sourceColumn: StoreID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountyCode
+		dataType: string
+		lineageTag: 559dfac4-018c-435b-a8e8-f0b3e6050314
+		summarizeBy: none
+		sourceColumn: CountyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column StoreName
+		dataType: string
+		lineageTag: 71331d69-2dec-4cc0-b953-5e73c7005e25
+		summarizeBy: none
+		sourceColumn: StoreName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Brand
+		dataType: string
+		lineageTag: 44e73211-0fd2-4085-9a0a-de3a409f7ec2
+		summarizeBy: none
+		sourceColumn: Brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 2dd62598-6a65-4811-a89e-58d0a3e0b4b3
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stg_OSM_Stores = m
+		mode: import
+		source = ```
+				let
+				  Source = 
+				
+				
+				let
+				    Raw = raw_OSM_Stores,
+				
+				  // records with misplaced brand and city values
+				AffectedIDs = {
+				    "6513846640",
+				    "6928974888",
+				    "9765313589",
+				    "1484022939",
+				    "1111168094"
+				},
+				
+				    FixBrand = Table.AddColumn(
+				        Raw,
+				        "BrandFixed",
+				        each if List.Contains(AffectedIDs, [Column2])
+				            then Text.Combine(
+				                {Text.Trim([Column5]), Text.Trim([Column6])},
+				                "; "
+				            )
+				            else [Column5],
+				        type text
+				    ),
+				
+				    FixCity = Table.AddColumn(
+				        FixBrand,
+				        "CityFixed",
+				        each if List.Contains(AffectedIDs, [Column2])
+				            then [Column7]
+				            else [Column6],
+				        type text
+				    ),
+				
+				    Selected = Table.SelectColumns(
+				        FixCity,
+				        {"Column1", "Column2", "Column3", "Column4",
+				         "BrandFixed", "CityFixed"}
+				    ),
+				
+				    Result = Table.RenameColumns(
+				        Selected,
+				        {{"BrandFixed", "Column5"}, {"CityFixed", "Column6"}}
+				    )
+				in
+				    Result
+				
+				
+				,
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"@type", type text}, {"@id", type text}, {"terc", type text}, {"nazwa", type text}, {"marka", type text}, {"miasto", type text}}),
+				  #"Renamed columns" = Table.RenameColumns(#"Changed column type", {{"@type", "ObjectType"}, {"@id", "StoreID"}, {"terc", "CountyCode"}, {"nazwa", "StoreName"}, {"marka", "Brand"}, {"miasto", "City"}}),
+				  #"Trimmed text" = Table.TransformColumns(#"Renamed columns", {{"ObjectType", each Text.Trim(_), type nullable text}, {"StoreID", each Text.Trim(_), type nullable text}, {"CountyCode", each Text.Trim(_), type nullable text}, {"StoreName", each Text.Trim(_), type nullable text}, {"Brand", each Text.Trim(_), type nullable text}, {"City", each Text.Trim(_), type nullable text}}),
+				  #"Cleaned text" = Table.TransformColumns(#"Trimmed text", {{"ObjectType", each Text.Clean(_), type nullable text}, {"StoreID", each Text.Clean(_), type nullable text}, {"CountyCode", each Text.Clean(_), type nullable text}, {"StoreName", each Text.Clean(_), type nullable text}, {"Brand", each Text.Clean(_), type nullable text}, {"City", each Text.Clean(_), type nullable text}})
+				in
+				  #"Cleaned text"
+				```
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "retail-expansion-analysis"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "590121e2-5604-469d-aab9-27a8b73d4e01"
+  }
+}
